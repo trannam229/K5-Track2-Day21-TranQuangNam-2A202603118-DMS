@@ -43,8 +43,28 @@ mặt quay hẳn đi 118–125, nhìn điện thoại 267–295 = 29 frame), cá
 
 ### c3 · occlusion (C gán)
 
-<!-- C viết: kính cận, nhắm mắt 15 frame (15–29, event false), khẩu trang 70–99 và 349–381, mờ 127–135,
-tay che mắt trái 164–177, kính râm 217–246, ngáp 30 frame (282–311, event true); landmark ảnh khẩu trang, tay che, kính râm -->
+Tài xế đeo kính cận trong suốt suốt clip: vẫn thấy mắt nên không tính là che. Các biên dưới đây đếm từng frame, frame
+đầu và frame cuối đều mang trạng thái đó.
+
+| Frame | Quan sát | Nhãn | Lý do |
+|---|---|---|---|
+| 15–29 | hai mắt nhắm 15 frame | state `closed`, `eyes_closed_event=false` | 15 frame = 0,5 s chưa đủ ngưỡng 16 frame; frame 14 và 30–32 là half, không tính vào đoạn closed. Ca bẫy ngưỡng 15/16 |
+| 70–99, 349–381 | khẩu trang che kín miệng và mũi | `mouth=occluded`, `yawn_event=unknown`, `review_reason=occlusion` | không quan sát được miệng thì không kết luận có/không ngáp (§4.2) |
+| 127–135 | ảnh mờ | giữ state nhìn thấy được (mắt open, miệng closed), `review_reason=blur` | mờ nhưng vẫn phân biệt được; chỉ dùng `unknown` khi không phân biệt được |
+| 164–177 | tay che mắt trái (theo ảnh) | `eye_left=occluded`, `eye=occluded`, `eyes_closed_event=unknown` | một mắt occluded → `eye=occluded` (§4.1) |
+| 217–246 | kính râm | `eye_left`, `eye_right`, `eye` = `occluded`, `eyes_closed_event=unknown` | không thấy mắt. `gaze` giữ `road` theo hướng mặt (đầu `front`, không có điện thoại): đây là quyết định của nhóm, không suy từ mống mắt |
+| 282–311 | ngáp 30 frame | `mouth=yawn`, `yawn_event=true` (282), `false` (312) | vừa đúng ngưỡng 30 frame; lệch 1 frame ở biên sẽ thành 29 và event phải `false` |
+
+Mỗi đoạn che/mờ đặt `review_reason` và `can_review` ở frame đầu, trả về `none` ở frame ngay sau frame cuối.
+
+Landmark c3: ảnh f00095 (khẩu trang) để 20 điểm môi 30–49 `outside` + `mask`, điểm mũi 12–13 `occluded` vì còn ước lượng
+được theo sống mũi; ảnh f00170 (tay che) để `mattrai` 14–21 `occluded` + `hand` (§4.3 lấy đúng ví dụ tay che mắt);
+ảnh f00217 (kính râm) để cả hai cụm mắt `outside` + `sunglasses` vì không còn căn cứ ước lượng. Ảnh LaPa c3r (há miệng):
+chỉ gán mặt quanh (343, 394), viền môi trong tách xa viền môi ngoài.
+
+Lỗi C tự bắt khi rà lại trước khi gửi ZIP: đặt nhầm event `true` cho đoạn nhắm 15 frame; sửa thuộc tính ở một keyframe làm
+CVAT lan giá trị sang mọi keyframe phía sau (`eyes_closed_event=unknown` lan từ frame 164 tới hết clip, `review_reason=occlusion`
+còn ở frame 247 sau khi tháo kính), nên sau mỗi lần sửa phải kiểm lại các keyframe phía sau.
 
 ## 3. Quy trình kiểm tra
 
