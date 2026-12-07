@@ -58,5 +58,5 @@ python -m dms_lab check --input work/after --out reports/after
 | Thành viên | Vai | Đóng góp |
 |---|---|---|
 | A · Nam | Annotator c1, data engineer, reviewer, report | Gán c1 (video + 4 ảnh), gom và làm sạch ZIP, chạy normalize/check/compare/qc, review flag, phân xử bất đồng c1, viết báo cáo. |
-| B | Annotator c2 | _B điền_ |
+| B | Annotator c2 | Gán c2 (video 480 frame + 4 ảnh, gồm LaPa c2r): hướng nhìn, quay đầu, nhìn điện thoại sát ngưỡng 29/30, mặt quay hẳn đi; export ZIP đã xoá thông tin tài khoản, chạy preflight, test, normalize/check trên Windows và đối chiếu lượt sửa. |
 | C | Annotator c3, gán độc lập c1-r2 | Gán c3 (video 480 frame + 4 ảnh, gồm LaPa c3r) và gán độc lập c1-r2 (video + 3 ảnh) để đo đồng thuận; xử lý ca che khuất (khẩu trang, tay, kính râm), ảnh mờ và ca sát ngưỡng event; viết mục ca khó c3 trong report. |

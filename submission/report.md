@@ -38,8 +38,21 @@ xa và mắt xa bị sống mũi che: giữ `occluded` + `visibility_reason=pose
 
 ### c2 · distraction (B gán)
 
-<!-- B viết: các ca khó của c2 (điện thoại xuất hiện ở frame 24 nhưng không nhìn, quay đầu 162–180 và 211–228,
-mặt quay hẳn đi 118–125, nhìn điện thoại 267–295 = 29 frame), cách B quyết định nhãn -->
+Đầu và mắt luôn thấy rõ, trừ đoạn 118–125. Khó ở c2 là phân biệt hướng nhìn (`gaze`) và đếm đúng độ dài đoạn nhìn
+điện thoại. Các biên dưới đây đếm từng frame, frame đầu và frame cuối đều mang trạng thái đó.
+
+| Frame | Quan sát | Nhãn | Lý do |
+|---|---|---|---|
+| 24 trở đi | điện thoại xuất hiện trong khung nhưng mắt vẫn nhìn đường | `gaze=road` | có điện thoại trong hình chưa đủ; `phone` chỉ khi rõ đang nhìn vào nó |
+| 55–79 | cúi đầu, mống mắt nhìn xuống đùi, không có điện thoại | `head=down`, `gaze=other` | §4.1: cúi nhìn đùi là `other`. Lượt 1 ghi `road`, reviewer bắt được và đã sửa |
+| 118–125 | mặt quay hẳn đi, chỉ thấy phía sau đầu | mọi trường mắt/miệng `occluded`, `head`/`gaze` `unknown`, ba event `unknown`, `review_reason=occlusion` | không quan sát được thì không kết luận; mặt vẫn trong khung nên không bấm Outside (quy ước còn chờ chốt, xem §6) |
+| 162–180, 211–228 | quay đầu sang phải (theo ảnh), mắt nhìn theo hướng đầu | `head=right`, `gaze=side` | 19 và 18 frame; hướng nhìn theo mống mắt, không phải gương hay bảng đồng hồ |
+| 267–295 | cúi nhìn điện thoại 29 frame | `head=down`, `gaze=phone`, `phone_event=false` | 29 frame < 30 frame (1 s). Ca bẫy ngưỡng 29/30: frame 266 và 296 đã nhìn đường |
+| 331–340 | chớp mắt: half 331–333, closed 334–337, half 338–340 | `eye` theo từng frame, `eyes_closed_event=false` | 4 frame closed, xa dưới ngưỡng 16 frame |
+
+Landmark c2: f00057 (cúi đầu), f00179 (quay phải), f00274 (nhìn điện thoại) đủ 50 điểm `visible`. Ở f00179 điểm 10 lượt 1
+nằm cao hơn đỉnh sống mũi 6,5 px; đã đặt lại 10 ở đỉnh sống mũi và chia đều 11–12. Ảnh LaPa c2r (đeo kính râm, chỉ gán mặt
+quanh (262, 302)): hai cụm mắt, hai cụm lông mày và điểm 10 để `outside` + `sunglasses` (27 điểm); mũi còn lại và môi `visible`.
 
 ### c3 · occlusion (C gán)
 
