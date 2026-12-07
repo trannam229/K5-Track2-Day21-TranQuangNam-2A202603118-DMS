@@ -1,0 +1,124 @@
+# Báo cáo Day 21 · DMS · Nhóm g01
+
+Guideline `dms-lab-v1.1`, toolkit `dms_lab 1.1.0`, CVAT 2.84.0 (mỗi thành viên chạy CVAT trên máy mình).
+Dữ liệu: gói `day21-g01` gồm 3 clip tổng hợp 16 s, 30 fps (c1 fatigue, c2 distraction, c3 occlusion), 9 ảnh landmark tổng hợp và 3 ảnh LaPa.
+
+## 1. Kết luận
+
+<!-- Điền sau khi chạy qc lượt sửa: quyết định Release / Hold / Rework + 1 câu lý do -->
+_Đang chờ lượt sửa của c2. Lượt 1 (5/6 ZIP): 0 blocker, 0 error; 1 lỗi state đã xác nhận ở c2, 1 lỗi landmark ở c1 phát hiện qua đo đồng thuận và đã sửa._
+
+## 2. Ca khó và cách gán
+
+### c1 · fatigue (A gán, C gán độc lập)
+
+Trạng thái mắt và miệng được đo trên từng frame (độ mở mi tính bằng số pixel giữa mi trên và mi dưới, mắt mở = 17 px), rồi
+đối chiếu với ngưỡng của guideline: open khi mi che < 20 %, half khi 20–80 %, closed khi ≥ 80 %. Các biên dưới đây đã đếm
+từng frame trên ảnh phóng to.
+
+| Frame | Quan sát | Nhãn | Lý do |
+|---|---|---|---|
+| 18–33 | hai mắt nhắm 16 frame | `eyes_closed_event=true` (18), `false` (34) | 16 frame > 0,5 s; frame 16–17 và 34–35 là half, không tính vào đoạn closed |
+| 140–147 | chỉ mắt trái (theo ảnh) nhắm | `eye_left=closed`, `eye_right=open`, `eye=unknown`, `review_reason=asymmetric`, event `unknown` | quy tắc tổng hợp §4.1: closed + open → unknown; không có bằng chứng `eye=closed` nên event không thể true/false |
+| 193–195 | chớp mắt 3 frame | state `closed`, event `false` | ngắn hơn ngưỡng 16 frame |
+| 230–248 | mắt lim dim | `eye=half` | mi che khoảng 50 % |
+| 278–293 | hai mắt nhắm 16 frame | event `true` | như đoạn 18–33 |
+| 331–359 | ngáp 29 frame | `mouth=yawn`, `yawn_event=false` | 29 frame < 30 frame (1 s); ca bẫy ngưỡng 29/30 |
+| 468–479 | nhắm mắt tới hết clip, 12 frame | event `true` + `review_reason=partial_event` | đoạn chạm biên clip, công cụ ghi `pending`, không tính là positive |
+| 71–109 | miệng mở/khép theo nhịp | `mouth=talk` | không phải ngáp: biên độ nhỏ, lặp lại |
+
+Đầu (`front`) và hướng nhìn (`road`) không đổi trong cả clip: khung mặt đứng yên, mống mắt luôn ở giữa mắt.
+
+Landmark c1: 3 ảnh tổng hợp (f00024 hai mắt nhắm, f00143 nháy một mắt, f00292 hai mắt nhắm). Với mắt nhắm, mi trên và mi dưới
+trùng nhau trên đường mi, đúng §4.3. Ảnh LaPa c1r (mặt quay nghiêng mạnh): điểm được đặt sơ bộ bằng MediaPipe Face Mesh chạy
+cục bộ (ảnh không rời máy, theo giấy phép LaPa), rồi chỉnh trên CVAT 19 điểm ở lông mày gần, môi ngoài và mũi. Cụm lông mày
+xa và mắt xa bị sống mũi che: giữ `occluded` + `visibility_reason=pose` với vị trí ước lượng, sắp lại thứ tự 22 (góc trong) →
+26 (góc ngoài) và 5 → 9 (trong → ngoài).
+
+### c2 · distraction (B gán)
+
+<!-- B viết: các ca khó của c2 (điện thoại xuất hiện ở frame 24 nhưng không nhìn, quay đầu 162–180 và 211–228,
+mặt quay hẳn đi 118–125, nhìn điện thoại 267–295 = 29 frame), cách B quyết định nhãn -->
+
+### c3 · occlusion (C gán)
+
+<!-- C viết: kính cận, nhắm mắt 15 frame (15–29, event false), khẩu trang 70–99 và 349–381, mờ 127–135,
+tay che mắt trái 164–177, kính râm 217–246, ngáp 30 frame (282–311, event true); landmark ảnh khẩu trang, tay che, kính râm -->
+
+## 3. Quy trình kiểm tra
+
+1. Mỗi người gán trên CVAT của mình, export annotations-only, gửi ZIP. Trước khi chuẩn hóa, xoá `<owner>`/`<assignee>`
+   (tên tài khoản, email) trong `annotations.xml`; tên task, frame và nhãn giữ nguyên.
+2. `normalize` + `check` trên bản gộp lượt 1 (`qc/before/`).
+3. Reviewer xem từng flag trên CVAT, sau đó xem lại cả 3 clip ở các biên trạng thái (ảnh phóng to từng frame quanh mỗi biên)
+   để tìm lỗi mà luật tự động không bắt được. Ghi quyết định vào `qc/review_log.csv` trước khi sửa.
+4. Người sở hữu clip sửa trên CVAT, export vào `exports/after/`; chạy lại `normalize` + `check` (`qc/after/`).
+5. `compare --intersect` giữa bản c1 của A (sau sửa) và bản độc lập c1-r2 của C; phân xử bất đồng.
+6. `qc` cho quyết định trước/sau theo từng tầng, điền phiếu `qc/qc_form.csv`.
+
+## 4. Số liệu trước / sau
+
+### Flag của `check`
+
+| Lượt | Blocker | Error | Review | Ghi chú |
+|---|---:|---:|---:|---|
+| Lượt 1 (5/6 ZIP, thiếu landmark c2) | 0 | 0 | 4 | 1 `EVENT_DURATION` (partial event c1), 3 `VISIBILITY_MIN` (2 ở LaPa c1r, 1 ở c3 f00170) |
+| Lượt 1 (đủ 6 ZIP) | | | | _chờ ZIP landmark c2_ |
+| Sau sửa | | | | |
+
+Cả 4 flag của lượt 1 đều là `false_positive` sau khi xem bằng chứng: nhãn đúng guideline, flag chỉ yêu cầu người xem.
+
+### Lỗi đã xác nhận theo tầng (mẫu số tách riêng)
+
+| Tầng | Mẫu số | Lỗi lượt 1 | Tỉ lệ | Lỗi sau sửa | Tỉ lệ |
+|---|---:|---:|---:|---:|---:|
+| State frame (3 clip × 480) | 1440 | 25 (c2, `gaze` 55–79) | 1,74 % | | |
+| Điểm landmark (12 ảnh × 50) | 600 | ≥ 4 (c1, mũi; c2 chưa có) | | | |
+| Event | | 0 | | | |
+
+<!-- Điền mẫu số event và số liệu sau sửa từ qc/qc_summary.json -->
+
+### Lỗi reviewer tìm được ngoài flag
+
+| Mục | Quan sát | Quyết định |
+|---|---|---|
+| c2 frame 55–79, `gaze` | cúi đầu, mống mắt nhìn xuống đùi, không có điện thoại; nhãn `road` | `confirmed`: sửa thành `other` (§4.1) |
+| c2 frame 118–125 | không thấy mặt, chỉ thấy khối tóc phía sau đầu; nhãn mọi trường `occluded` | `unresolved`: guideline chỉ nêu `outside` khi mặt ra khỏi khung hình; giữ nhãn, ghi vào hạn chế |
+| c2 frame 267–295, `phone_event` | nhìn điện thoại đúng 29 frame | `false_positive`: dưới ngưỡng 30 frame, event `false` là đúng |
+
+## 5. Đồng thuận và phân xử (c1)
+
+Đo bằng `compare --intersect` giữa bản c1 của A và bản c1-r2 của C (theo phân vai, C gán trên CVAT của mình và không xem bản của A trước khi gửi ZIP).
+
+| Tầng | Chỉ số lượt 1 | Sau phân xử |
+|---|---|---|
+| State | agreement 1,00 và Cohen κ = 1,00 cho mọi trường có từ 2 lớp; 8/480 frame khác nhau (1,67 %) ở `eyes_closed_event` | |
+| Event | 2 TP, 0 FP, 0 FN, F1 = 1,00, biên lệch 0 frame (không tính 1 event `pending` ở cuối clip) | |
+| Landmark | 146/150 điểm trong dung sai, NME 0,0087 | |
+
+Bất đồng và cách phân xử:
+
+- **Chóp mũi (điểm 13):** A đặt ở đáy vòng cung mũi (y 288,5), C đặt ở cuối sống mũi (y 281–283), lệch 5–8 px trên cả 3 ảnh,
+  vượt dung sai visible 5 px. Nhóm chọn cách của C: chóp mũi là cuối sống mũi, phía trên đường cung cánh mũi (cùng quy ước
+  với bộ 68 điểm iBUG). A sửa 3 ảnh trên CVAT, 10–13 chia đều lại.
+- **Event frame 140–147 (nháy một mắt):** A `unknown`, C `false`. Giữ `unknown`: `eye=unknown` nên không có bằng chứng
+  `eye=closed`, §4.2 yêu cầu `unknown` khi bằng chứng không quan sát được.
+
+Đồng thuận ở đây đo mức giống nhau giữa hai người, không phải độ chính xác so với gold.
+
+## 6. Hạn chế
+
+- Video và 9 ảnh là tổng hợp, màu phẳng, đầu gần như đứng yên: đo pixel cho kết quả rất ổn định, nhưng không đại diện cho
+  camera NIR thật, rung xe hay ánh sáng thay đổi. Cách đo này sẽ không dùng được nguyên vẹn trên dữ liệu thật.
+- Ảnh LaPa c1r quay nghiêng mạnh: mắt xa và lông mày xa chỉ là vị trí ước lượng, có thể lệch hơn ngưỡng chấm (8 % khoảng cách
+  hai khoé mắt ngoài ≈ 5,2 px ở ảnh này). Trạng thái điểm trên ảnh thật không được chấm, nhưng vị trí thì có.
+- Quy ước cho mặt quay hẳn đi (c2 frame 118–125) chưa rõ trong guideline (`occluded` hay `outside`); nhóm giữ `occluded` và
+  đánh dấu cần giảng viên chốt.
+- Chỉ c1 được gán hai lần, nên đồng thuận không phản ánh c2 và c3. Lỗi `gaze` ở c2 chỉ được phát hiện nhờ xem lại toàn clip:
+  checker hiện không có luật nào nối `head=down` với `gaze`.
+- Các luật `VISIBILITY_MIN` báo cả những cụm `occluded` hợp lệ (tay che, quay nghiêng); reviewer phải xem từng ca.
+- Ranh giới half/closed dựa trên tỉ lệ mi che ước lượng từ độ mở mi; khi lớp mi vẽ dày, tỉ lệ này lệch vài phần trăm.
+
+## 7. Đóng góp
+
+Xem bảng trong [README.md](README.md#đóng-góp).
