@@ -5,8 +5,9 @@ Dữ liệu: gói `day21-g01` gồm 3 clip tổng hợp 16 s, 30 fps (c1 fatigue
 
 ## 1. Kết luận
 
-<!-- Điền sau khi chạy qc lượt sửa: quyết định Release / Hold / Rework + 1 câu lý do -->
-_Đang chờ lượt sửa của c2. Lượt 1 (5/6 ZIP): 0 blocker, 0 error; 1 lỗi state đã xác nhận ở c2, 1 lỗi landmark ở c1 phát hiện qua đo đồng thuận và đã sửa._
+**Release** cho mẫu đã kiểm (cả lượt 1 lẫn sau sửa). Mọi tầng ≤ 5 %: lượt 1 có 25/1440 frame state sai (1,74 %), 9/600 điểm
+landmark lệch (1,5 %), 0/9 đoạn event sai; sau sửa cả ba tầng về 0. Không còn lỗi nghiêm trọng chưa phân xử; hai mục
+`unresolved` là câu hỏi quy ước, không đổi event. Quyết định chỉ áp dụng cho mẫu đã kiểm, không phải tuyên bố về sản phẩm.
 
 ## 2. Ca khó và cách gán
 
@@ -62,21 +63,26 @@ tay che mắt trái 164–177, kính râm 217–246, ngáp 30 frame (282–311, 
 
 | Lượt | Blocker | Error | Review | Ghi chú |
 |---|---:|---:|---:|---|
-| Lượt 1 (5/6 ZIP, thiếu landmark c2) | 0 | 0 | 4 | 1 `EVENT_DURATION` (partial event c1), 3 `VISIBILITY_MIN` (2 ở LaPa c1r, 1 ở c3 f00170) |
-| Lượt 1 (đủ 6 ZIP) | | | | _chờ ZIP landmark c2_ |
-| Sau sửa | | | | |
+| Lượt 1 (6 ZIP) | 0 | 0 | 4 | 1 `EVENT_DURATION` (partial event c1), 3 `VISIBILITY_MIN` (2 ở LaPa c1r, 1 ở c3 f00170) |
+| Sau sửa (6 ZIP) | 0 | 0 | 4 | cùng 4 flag, nhãn giữ nguyên vì đã kết luận `false_positive` |
 
-Cả 4 flag của lượt 1 đều là `false_positive` sau khi xem bằng chứng: nhãn đúng guideline, flag chỉ yêu cầu người xem.
+Cả 4 flag đều là `false_positive` sau khi xem bằng chứng: nhãn đúng guideline, flag chỉ yêu cầu người xem. Số flag không
+đổi sau sửa vì các lỗi thật đều nằm ngoài phạm vi luật tự động (xem bảng lỗi reviewer tìm được).
 
 ### Lỗi đã xác nhận theo tầng (mẫu số tách riêng)
 
 | Tầng | Mẫu số | Lỗi lượt 1 | Tỉ lệ | Lỗi sau sửa | Tỉ lệ |
 |---|---:|---:|---:|---:|---:|
-| State frame (3 clip × 480) | 1440 | 25 (c2, `gaze` 55–79) | 1,74 % | | |
-| Điểm landmark (12 ảnh × 50) | 600 | ≥ 4 (c1, mũi; c2 chưa có) | | | |
-| Event | | 0 | | | |
+| State frame (3 clip × 480) | 1440 | 25 (c2, `gaze` 55–79) | 1,74 % | 0 | 0 % |
+| Điểm landmark (12 ảnh × 50) | 600 | 9 (c1 điểm 12–13 × 3 ảnh; c2 f00179 điểm 10–12) | 1,50 % | 0 | 0 % |
+| Đoạn bằng chứng event | 9 | 0 | 0 % | 0 | 0 % |
 
-<!-- Điền mẫu số event và số liệu sau sửa từ qc/qc_summary.json -->
+Mẫu số event là 9 đoạn bằng chứng liên tục (`eye=closed`, `mouth=yawn`, `gaze=phone`), mỗi đoạn một quyết định:
+c1 18–33, 193–195, 278–293, 331–359, 468–479; c2 267–295, 334–337; c3 15–29, 282–311. Quyết định từng tầng:
+[qc/qc_summary.json](qc/qc_summary.json), đầu vào: `qc_input_before.yaml`, `qc_input_after.yaml`.
+
+So export lượt 1 và sau sửa: đúng 25 frame state và 9 điểm landmark thay đổi, event không đổi. Không có thay đổi ngoài
+các lỗi đã ghi trong `review_log.csv`.
 
 ### Lỗi reviewer tìm được ngoài flag
 
@@ -85,6 +91,10 @@ Cả 4 flag của lượt 1 đều là `false_positive` sau khi xem bằng chứ
 | c2 frame 55–79, `gaze` | cúi đầu, mống mắt nhìn xuống đùi, không có điện thoại; nhãn `road` | `confirmed`: sửa thành `other` (§4.1) |
 | c2 frame 118–125 | không thấy mặt, chỉ thấy khối tóc phía sau đầu; nhãn mọi trường `occluded` | `unresolved`: guideline chỉ nêu `outside` khi mặt ra khỏi khung hình; giữ nhãn, ghi vào hạn chế |
 | c2 frame 267–295, `phone_event` | nhìn điện thoại đúng 29 frame | `false_positive`: dưới ngưỡng 30 frame, event `false` là đúng |
+| c2 ảnh f00179, `songmui` | điểm 10 cao hơn đỉnh sống mũi 6,5 px, 11–12 lệch theo | `confirmed`: đặt lại 10 ở đỉnh sống mũi, chia đều 11–12 |
+| LaPa c2r, kính râm | 27 điểm `outside` (hai mắt, hai lông mày, điểm 10) | `unresolved`: lông mày và đỉnh sống mũi có thể còn ước lượng được (`occluded`); giữ `outside`, ghi hạn chế |
+
+Lỗi `gaze` c2 và mũi f00179 được sửa trên CVAT của A sau khi nhập export của B, rồi export lại vào `exports/after/`.
 
 ## 5. Đồng thuận và phân xử (c1)
 
@@ -92,9 +102,9 @@ Cả 4 flag của lượt 1 đều là `false_positive` sau khi xem bằng chứ
 
 | Tầng | Chỉ số lượt 1 | Sau phân xử |
 |---|---|---|
-| State | agreement 1,00 và Cohen κ = 1,00 cho mọi trường có từ 2 lớp; 8/480 frame khác nhau (1,67 %) ở `eyes_closed_event` | |
-| Event | 2 TP, 0 FP, 0 FN, F1 = 1,00, biên lệch 0 frame (không tính 1 event `pending` ở cuối clip) | |
-| Landmark | 146/150 điểm trong dung sai, NME 0,0087 | |
+| State | agreement 1,00 và Cohen κ = 1,00 cho mọi trường có từ 2 lớp; 8/480 frame khác nhau (1,67 %) ở `eyes_closed_event` | không đổi: 8 frame 140–147 là chỗ nhóm giữ `unknown` của A |
+| Event | 2 TP, 0 FP, 0 FN, F1 = 1,00, biên lệch 0 frame (không tính 1 event `pending` ở cuối clip) | không đổi |
+| Landmark | 146/150 điểm trong dung sai, NME 0,0087 | 150/150 trong dung sai, NME 0,0079 |
 
 Bất đồng và cách phân xử:
 
@@ -112,6 +122,8 @@ Bất đồng và cách phân xử:
   camera NIR thật, rung xe hay ánh sáng thay đổi. Cách đo này sẽ không dùng được nguyên vẹn trên dữ liệu thật.
 - Ảnh LaPa c1r quay nghiêng mạnh: mắt xa và lông mày xa chỉ là vị trí ước lượng, có thể lệch hơn ngưỡng chấm (8 % khoảng cách
   hai khoé mắt ngoài ≈ 5,2 px ở ảnh này). Trạng thái điểm trên ảnh thật không được chấm, nhưng vị trí thì có.
+- Ảnh LaPa c2r đeo kính râm: B để 27 điểm `outside`, gồm cả lông mày và đỉnh sống mũi có thể còn ước lượng được. Điểm
+  `outside` không chấm vị trí nên không ảnh hưởng điểm số, nhưng quy ước này cần thống nhất trước khi gán số lượng lớn.
 - Quy ước cho mặt quay hẳn đi (c2 frame 118–125) chưa rõ trong guideline (`occluded` hay `outside`); nhóm giữ `occluded` và
   đánh dấu cần giảng viên chốt.
 - Chỉ c1 được gán hai lần, nên đồng thuận không phản ánh c2 và c3. Lỗi `gaze` ở c2 chỉ được phát hiện nhờ xem lại toàn clip:

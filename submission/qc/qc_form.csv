@@ -1,0 +1,55 @@
+layer,item_id,clip_id,sample_id,result,issue_id,evidence,reviewer,reviewed_at,version
+A,A1,g01-c1,,pass,,check after: 0 lỗi enum/state; mỗi frame 1 track face_state,A,2026-12-07,68483fe04394
+A,A2,g01-c1,,pass,,"đo độ mở mi theo frame, đối chiếu ngưỡng 20/80 % ở các biên open/half/closed",A,2026-12-07,68483fe04394
+A,A3,g01-c1,,n/a,,clip không có kính/khẩu trang,A,2026-12-07,68483fe04394
+A,A4,g01-c1,,pass,,dữ liệu tổng hợp RGB; không ghi là NIR,A,2026-12-07,68483fe04394
+A,A5,g01-c1,,pass,,"mọi giá trị unknown/occluded có review_reason, can_review bật",A,2026-12-07,68483fe04394
+A,A6,g01-c1,,pass,,"check after: đủ 1 group, 7 cụm, 50 ID, có visibility_reason khi cần",A,2026-12-07,68483fe04394
+A,A7,g01-c1,,pass,ADJ-c1-nose-tip,"lượt 1 lệch điểm 12–13 trên 3 ảnh; đã sửa theo quy ước đã phân xử, 150/150 trong dung sai so với c1-r2",A,2026-12-07,68483fe04394
+A,A8,g01-c1,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394
+B,B1,g01-c1,,pass,,check after: 0 event ngoài clip,A,2026-12-07,68483fe04394
+B,B2,g01-c1,,pass,,eyes closed 18–33 và 278–293 = 16 frame true; yawn 331–359 = 29 frame false,A,2026-12-07,68483fe04394
+B,B3,g01-c1,,pass,,"true ở start, false ở end+1, lệch 0 frame",A,2026-12-07,68483fe04394
+B,B4,g01-c1,,pass,,không thiếu/thừa event sau review toàn clip,A,2026-12-07,68483fe04394
+B,B5,g01-c1,,pass,,"export đầy đủ, task đã save",A,2026-12-07,68483fe04394
+B,B6,g01-c1,,pass,EVENT_DURATION-af1e991e14;ADJ-c1-wink-event-140-147,468–479 partial_event (pending); 140–147 unknown do asymmetric,A,2026-12-07,68483fe04394
+B,B7,g01-c1,,pass,,"events.csv khớp export after, cùng version",A,2026-12-07,68483fe04394
+A,A6,g01-c1r,,pass,VISIBILITY_MIN-dc3e47d839;VISIBILITY_MIN-3b2676b20a,"cụm xa occluded + visibility_reason=pose, flag false_positive",A,2026-12-07,68483fe04394
+A,A7,g01-c1r,,pass,,"vị trí cụm xa là ước lượng (pose), ghi trong hạn chế",A,2026-12-07,68483fe04394
+A,A8,g01-c1r,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394
+A,A1,g01-c2,,pass,MANUAL-c2-gaze-55-79,lượt 1: gaze=road ở 55–79 khi cúi nhìn đùi; sửa thành other,A,2026-12-07,68483fe04394
+A,A2,g01-c2,,pass,,"đo độ mở mi theo frame, đối chiếu ngưỡng 20/80 % ở các biên open/half/closed",A,2026-12-07,68483fe04394
+A,A3,g01-c2,,n/a,,clip không có kính/khẩu trang,A,2026-12-07,68483fe04394
+A,A4,g01-c2,,pass,,dữ liệu tổng hợp RGB; không ghi là NIR,A,2026-12-07,68483fe04394
+A,A5,g01-c2,,pass,MANUAL-c2-turnaway-118-125,118–125 occluded + review_reason; quy ước outside chưa chốt,A,2026-12-07,68483fe04394
+A,A6,g01-c2,,pass,,"check after: đủ 1 group, 7 cụm, 50 ID, có visibility_reason khi cần",A,2026-12-07,68483fe04394
+A,A7,g01-c2,,pass,MANUAL-c2-f00179-nose-bridge,"f00179 điểm 10–12 lệch, đã sửa",A,2026-12-07,68483fe04394
+A,A8,g01-c2,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394
+B,B1,g01-c2,,pass,,check after: 0 event ngoài clip,A,2026-12-07,68483fe04394
+B,B2,g01-c2,,pass,MANUAL-c2-gaze-phone-267-295,"phone 29 frame < 30, event false đúng",A,2026-12-07,68483fe04394
+B,B3,g01-c2,,pass,,"true ở start, false ở end+1, lệch 0 frame",A,2026-12-07,68483fe04394
+B,B4,g01-c2,,pass,,không thiếu/thừa event sau review toàn clip,A,2026-12-07,68483fe04394
+B,B5,g01-c2,,pass,,"export đầy đủ, task đã save",A,2026-12-07,68483fe04394
+B,B6,g01-c2,,pass,MANUAL-c2-turnaway-118-125,118–125 event unknown khi không thấy mặt,A,2026-12-07,68483fe04394
+B,B7,g01-c2,,pass,,"events.csv khớp export after, cùng version",A,2026-12-07,68483fe04394
+A,A6,g01-c2r,,pass,MANUAL-c2r-sunglasses-outside,27 điểm outside sau kính râm có visibility_reason; quy ước occluded/outside còn unresolved,A,2026-12-07,68483fe04394
+A,A7,g01-c2r,,pass,,compare/đo pixel: điểm trong dung sai sau sửa,A,2026-12-07,68483fe04394
+A,A8,g01-c2r,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394
+A,A1,g01-c3,,pass,,check after: 0 lỗi enum/state; mỗi frame 1 track face_state,A,2026-12-07,68483fe04394
+A,A2,g01-c3,,pass,,"đo độ mở mi theo frame, đối chiếu ngưỡng 20/80 % ở các biên open/half/closed",A,2026-12-07,68483fe04394
+A,A3,g01-c3,,pass,,"kính cận vẫn gán mắt; kính râm 217–246 và khẩu trang 70–99, 349–381 gán occluded, event unknown",A,2026-12-07,68483fe04394
+A,A4,g01-c3,,pass,,dữ liệu tổng hợp RGB; không ghi là NIR,A,2026-12-07,68483fe04394
+A,A5,g01-c3,,pass,VISIBILITY_MIN-bac52473f4,"f00170 tay che mắt trái: occluded + visibility_reason=hand, flag false_positive",A,2026-12-07,68483fe04394
+A,A6,g01-c3,,pass,,"check after: đủ 1 group, 7 cụm, 50 ID, có visibility_reason khi cần",A,2026-12-07,68483fe04394
+A,A7,g01-c3,,pass,,compare/đo pixel: điểm trong dung sai sau sửa,A,2026-12-07,68483fe04394
+A,A8,g01-c3,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394
+B,B1,g01-c3,,pass,,check after: 0 event ngoài clip,A,2026-12-07,68483fe04394
+B,B2,g01-c3,,pass,,closed 15–29 = 15 frame false; yawn 282–311 = 30 frame true,A,2026-12-07,68483fe04394
+B,B3,g01-c3,,pass,,"true ở start, false ở end+1, lệch 0 frame",A,2026-12-07,68483fe04394
+B,B4,g01-c3,,pass,,không thiếu/thừa event sau review toàn clip,A,2026-12-07,68483fe04394
+B,B5,g01-c3,,pass,,"export đầy đủ, task đã save",A,2026-12-07,68483fe04394
+B,B6,g01-c3,,pass,,"event unknown dưới kính râm, khẩu trang, tay che",A,2026-12-07,68483fe04394
+B,B7,g01-c3,,pass,,"events.csv khớp export after, cùng version",A,2026-12-07,68483fe04394
+A,A6,g01-c3r,,pass,,"check after: đủ 1 group, 7 cụm, 50 ID, có visibility_reason khi cần",A,2026-12-07,68483fe04394
+A,A7,g01-c3r,,pass,,compare/đo pixel: điểm trong dung sai sau sửa,A,2026-12-07,68483fe04394
+A,A8,g01-c3r,,pass,,"đúng tài xế (face_uid), ảnh LaPa chỉ xử lý trên máy",A,2026-12-07,68483fe04394

@@ -1,0 +1,15 @@
+# Lượt 1 (exports/before, đủ 6 ZIP). Lỗi đã xác nhận sau review + phân xử, mẫu số tách theo tầng.
+# A_state_frames: 3 clip x 480 frame; lỗi = 25 frame c2 55-79 gaze=road (đúng là other).
+# A_landmark_points: 12 ảnh x 50 điểm; lỗi = 9 điểm lệch quá dung sai so với reference đã phân xử
+#   (c1 mũi: điểm 12, 13 trên 3 ảnh = 6; c2 f00179 mũi: điểm 10, 11, 12 = 3).
+# B_events: 9 đoạn bằng chứng liên tục (eye=closed / mouth=yawn / gaze=phone), mỗi đoạn một quyết định true/false/pending:
+#   c1 18-33, 193-195, 278-293, 331-359, 468-479; c2 267-295, 334-337; c3 15-29, 282-311.
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 25}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 9}
+  - {name: B_events, sample_n: 9, confirmed_errors: 0, critical_unresolved: 0}
+permission_ok: true
+reference_ok: true
+guideline_ok: true
+coverage_ok: true
+review_complete: true

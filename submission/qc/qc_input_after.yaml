@@ -1,0 +1,11 @@
+# Sau sửa (exports/after). Cùng mẫu số với lượt 1. Hai mục unresolved (c2 118-125 quy ước occluded/outside,
+# LaPa c2r 27 điểm outside sau kính râm) không phải lỗi đã xác nhận và không ảnh hưởng event.
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 0}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 0}
+  - {name: B_events, sample_n: 9, confirmed_errors: 0, critical_unresolved: 0}
+permission_ok: true
+reference_ok: true        # bất đồng c1 giữa A và C đã phân xử
+guideline_ok: true
+coverage_ok: true
+review_complete: true
